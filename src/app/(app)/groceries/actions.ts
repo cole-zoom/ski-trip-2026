@@ -3,14 +3,12 @@
 import { eq, max } from "drizzle-orm";
 import { updateTag } from "next/cache";
 import { db, schema } from "@/db";
-import { requireMember } from "@/lib/auth/members";
 import { TRIP_TAG } from "@/lib/data";
 import { MEALS, type GroceryMeal } from "@/lib/trip";
 
 const isMeal = (m: string): m is GroceryMeal => MEALS.some((x) => x.meal === m);
 
 export async function addGrocery(input: { name: string; meal: GroceryMeal; qty?: string }) {
-  await requireMember();
   const name = input.name?.trim().slice(0, 120);
   if (!name) return { error: "What do we need?" };
   if (!isMeal(input.meal)) return { error: "Pick a meal" };
@@ -21,19 +19,16 @@ export async function addGrocery(input: { name: string; meal: GroceryMeal; qty?:
 }
 
 export async function setGroceryChecked(id: string, checked: boolean) {
-  await requireMember();
   await db.update(schema.groceries).set({ checked: Boolean(checked) }).where(eq(schema.groceries.id, id));
   updateTag(TRIP_TAG);
 }
 
 export async function deleteGrocery(id: string) {
-  await requireMember();
   await db.delete(schema.groceries).where(eq(schema.groceries.id, id));
   updateTag(TRIP_TAG);
 }
 
 export async function updateGrocery(id: string, input: { name: string; meal: GroceryMeal; qty?: string }) {
-  await requireMember();
   const name = input.name?.trim().slice(0, 120);
   if (!name) return { error: "Name can't be empty" };
   if (!isMeal(input.meal)) return { error: "Pick a meal" };

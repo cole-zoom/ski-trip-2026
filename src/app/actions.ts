@@ -5,20 +5,17 @@ import { updateTag } from "next/cache";
 import { db, schema } from "@/db";
 import { TRIP_TAG } from "@/lib/data";
 import { storage } from "@/lib/storage";
-import { requireMember } from "@/lib/auth/members";
 import { STATUSES, type City, type EventKind, type Place, type Status } from "@/lib/trip";
 
 const MAX_BYTES = 4 * 1024 * 1024; // Vercel function bodies cap at 4.5 MB
 
 export async function setEventStatus(id: string, status: Status) {
-  await requireMember();
   if (!STATUSES.includes(status)) throw new Error("Bad status");
   await db.update(schema.events).set({ status }).where(eq(schema.events.id, id));
   updateTag(TRIP_TAG);
 }
 
 export async function uploadAttachment(formData: FormData) {
-  await requireMember();
   const file = formData.get("file");
   const eventId = (formData.get("eventId") as string) || null;
   const stayId = (formData.get("stayId") as string) || null;
@@ -36,7 +33,6 @@ export async function uploadAttachment(formData: FormData) {
 }
 
 export async function deleteAttachment(id: string) {
-  await requireMember();
   const [row] = await db.delete(schema.attachments).where(eq(schema.attachments.id, id)).returning();
   if (row) await storage().delete(row.key);
   updateTag(TRIP_TAG);
@@ -87,7 +83,6 @@ const nextSort = async (date: string) => {
 
 /** Add an event to the end of its day. */
 export async function addEvent(input: NewEvent) {
-  await requireMember();
   const c = cleanEvent(input);
   if ("error" in c) return { error: c.error };
   await db.insert(schema.events).values({ id: `u-${crypto.randomUUID().slice(0, 8)}`, sort: await nextSort(c.values.date), ...c.values });
@@ -97,7 +92,6 @@ export async function addEvent(input: NewEvent) {
 
 /** Edit any field of an event. Moving it to another day puts it at the end of that day. */
 export async function updateEvent(id: string, input: NewEvent) {
-  await requireMember();
   const c = cleanEvent(input);
   if ("error" in c) return { error: c.error };
   const [old] = await db.select({ date: schema.events.date }).from(schema.events).where(eq(schema.events.id, id));
@@ -110,7 +104,6 @@ export async function updateEvent(id: string, input: NewEvent) {
 
 /** Swap an event with its neighbour on the same day. */
 export async function moveEvent(id: string, dir: "up" | "down") {
-  await requireMember();
   const [ev] = await db.select().from(schema.events).where(eq(schema.events.id, id));
   if (!ev) return;
   const day = await db.select({ id: schema.events.id, sort: schema.events.sort }).from(schema.events).where(eq(schema.events.date, ev.date)).orderBy(asc(schema.events.sort));
@@ -128,7 +121,6 @@ export async function moveEvent(id: string, dir: "up" | "down") {
 
 /** Remove an event (and, via the FK cascade, its attachment rows; the files go too). */
 export async function deleteEvent(id: string) {
-  await requireMember();
   const files = await db.select({ key: schema.attachments.key }).from(schema.attachments).where(eq(schema.attachments.eventId, id));
   await db.delete(schema.events).where(eq(schema.events.id, id));
   await Promise.all(files.map((f) => storage().delete(f.key).catch(() => {})));
@@ -191,7 +183,6 @@ function cleanStay(input: StayInput) {
 }
 
 export async function addStay(input: StayInput) {
-  await requireMember();
   const c = cleanStay(input);
   if ("error" in c) return { error: c.error };
   await db.insert(schema.stays).values({ id: `s-${crypto.randomUUID().slice(0, 8)}`, ...c.values });
@@ -200,7 +191,6 @@ export async function addStay(input: StayInput) {
 }
 
 export async function updateStay(id: string, input: StayInput) {
-  await requireMember();
   const c = cleanStay(input);
   if ("error" in c) return { error: c.error };
   await db.update(schema.stays).set(c.values).where(eq(schema.stays.id, id));
@@ -209,7 +199,6 @@ export async function updateStay(id: string, input: StayInput) {
 }
 
 export async function deleteStay(id: string) {
-  await requireMember();
   const files = await db.select({ key: schema.attachments.key }).from(schema.attachments).where(eq(schema.attachments.stayId, id));
   await db.delete(schema.stays).where(eq(schema.stays.id, id));
   await Promise.all(files.map((f) => storage().delete(f.key).catch(() => {})));

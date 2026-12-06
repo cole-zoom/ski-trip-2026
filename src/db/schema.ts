@@ -53,25 +53,6 @@ export const attachments = pgTable("attachments", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
-// Who may see the trip. Email is normalized (see lib/auth/members.ts). This table, not
-// Neon Auth sign-up, is the access gate: a valid session for any other email gets nothing.
-export const members = pgTable("members", {
-  email: text("email").primaryKey(),
-  displayEmail: text("display_email").notNull(),
-  role: text("role").$type<"owner" | "member">().notNull().default("member"),
-  addedAt: timestamp("added_at", { withTimezone: true }).notNull().defaultNow(),
-});
-
-export const accessRequests = pgTable("access_requests", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  email: text("email").notNull(),
-  displayEmail: text("display_email").notNull(),
-  name: text("name"),
-  note: text("note"),
-  status: text("status").$type<"pending" | "approved" | "denied">().notNull().default("pending"),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-});
-
 // Real money spent/committed, in the currency it was paid in. cadRate is frozen when the
 // expense is added (CAD is the budget currency). `people` = how many travellers it covers.
 export const expenses = pgTable("expenses", {

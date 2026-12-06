@@ -1,14 +1,13 @@
 // Seeds Neon from scripts/trip-data.local.ts (gitignored). Run: npm run db:seed
-// Wipes and re-inserts stays, events, budget, expenses, groceries and attachments (members are kept;
-// listed owners are added if missing). `--fresh-only` skips if data exists.
+// Wipes and re-inserts stays, events, budget, expenses, groceries and attachments.
+// `--fresh-only` skips if data exists.
 import { config } from "dotenv";
 config({ path: ".env.local" });
 
-import { bookedExpenses, budget, events, groceries, owners, stays } from "./trip-data.local";
+import { bookedExpenses, budget, events, groceries, stays } from "./trip-data.local";
 
 async function main() {
   const { db, schema } = await import("../src/db/index");
-  const { normalizeEmail } = await import("../src/lib/auth/email");
   const freshOnly = process.argv.includes("--fresh-only");
   const already = await db.select({ id: schema.events.id }).from(schema.events).limit(1);
   if (freshOnly && already.length) {
@@ -33,8 +32,6 @@ async function main() {
       }),
     );
     await tx.insert(schema.groceries).values(groceries.map((g, i) => ({ ...g, sort: i })));
-    for (const email of owners)
-      await tx.insert(schema.members).values({ email: normalizeEmail(email), displayEmail: email, role: "owner" }).onConflictDoNothing();
   });
   console.log(`Seeded ${stays.length} stays, ${events.length} events, ${budget.length} budget lines, ${bookedExpenses.length} expenses, ${groceries.length} groceries.`);
   process.exit(0);
