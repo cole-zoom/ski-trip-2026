@@ -1,0 +1,57 @@
+@import "tailwindcss";
+
+/* Attio-derived neutrals (pulled from attio.com CSS) + an icy sky-blue accent */
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --color-ink: #1c1d1f;
+  --color-ink-2: #424954;
+  --color-muted: #75777c;
+  --color-faint: #a4adba;
+  --color-line: #e4e7ec;
+  --color-line-soft: #eeeff1;
+  --color-canvas: #fbfbfb;
+  --color-hover: #f4f5f6;
+
+  /* Glacier blue */
+  --color-ice: #38bdf8; /* lines, markers, dots, logo */
+  --color-ice-strong: #075985; /* text on light ice */
+  --color-ice-soft: #f0f9ff; /* selected rows, soft pills */
+  --color-ice-softer: #e0f2fe;
+  --color-ice-light: #bae6fd; /* buttons + badges */
+  --color-ice-light-hover: #7dd3fc;
+  --color-ice-text: #0284c7; /* readable ice text/links on white */
+
+  --shadow-card: 0 1px 2px 0 rgb(28 29 31 / 0.04), 0 0 0 1px rgb(28 29 31 / 0.06);
+  --shadow-pop: 0 4px 16px -2px rgb(28 29 31 / 0.08), 0 0 0 1px rgb(28 29 31 / 0.06);
+}
+
+/* Height of the phone bottom tab bar (0 on desktop, where there is none). */
+:root {
+  --tabbar-h: calc(56px + env(safe-area-inset-bottom));
+}
+@media (min-width: 48rem) {
+  :root {
+    --tabbar-h: 0px;
+  }
+}
+
+html,
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-optical-sizing: auto; /* Inter switches to its Display cut at large sizes */
+  font-feature-settings: "cv11", "ss01";
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+.display {
+  letter-spacing: -0.02em;
+}
+
+::selection {
+  background: var(--color-ice-softer);
+}
