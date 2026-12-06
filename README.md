@@ -2,7 +2,7 @@
 
 A private trip planner for our ski trip (Toronto → Montreal → Mont Tremblant, Jan 4–6, 2027): a day-by-day itinerary, the condo, driving routes for each day, a shared grocery list, and a budget split three ways.
 
-You need an invite to see anything (see [Access](#access)).
+Live at **https://ski-trip-2026.vercel.app**. You need an invite to see anything (see [Access](#access)).
 
 ## Features
 
